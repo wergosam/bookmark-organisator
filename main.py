@@ -26,6 +26,12 @@ def main():
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
 
+    # Verknüpft die laufende App mit der installierten .desktop-Datei.
+    # KDE/Wayland nutzt diese Zuordnung für Taskleisten- und Fenster-Header-Icon,
+    # NICHT nur setWindowIcon(). Der Name muss exakt dem Dateinamen der
+    # .desktop-Datei entsprechen (ohne ".desktop"-Endung).
+    app.setDesktopFileName("bookmark-organisator")
+
     icon_path = Path(__file__).parent / "bookmark_organisator" / "icons" / "bookmark-organisator.svg"
     app_icon = QIcon(str(icon_path))
     app.setWindowIcon(app_icon)
