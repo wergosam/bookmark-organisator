@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QSettings
+from PyQt6.QtGui import QIcon
 
 from bookmark_organisator.constants import VERSION, STYLE
 from bookmark_organisator.i18n import AVAILABLE_LANGUAGES, DEFAULT_LANGUAGE
@@ -25,7 +26,12 @@ def main():
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
 
+    icon_path = Path(__file__).parent / "bookmark_organisator" / "icons" / "bookmark-organisator.svg"
+    app_icon = QIcon(str(icon_path))
+    app.setWindowIcon(app_icon)
+
     win = BookmarkViewer(lang_code=lang_code)
+    win.setWindowIcon(app_icon)
     win.show()
 
     sys.exit(app.exec())

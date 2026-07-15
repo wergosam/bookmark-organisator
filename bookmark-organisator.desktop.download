@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Bookmark-Organisator
+Name[de]=Bookmark-Organisator
+Comment=Verwalte und organisiere deine Browser-Lesezeichen
+Comment[de]=Verwalte und organisiere deine Browser-Lesezeichen
+Exec=bookmark-organisator
+Icon=bookmark-organisator
+Type=Application
+Terminal=false
+Categories=Utility;Office;
+StartupWMClass=bookmark-organisator
+StartupNotify=true
