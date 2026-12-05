@@ -65,7 +65,7 @@ LANG = {
     "dlg_open_filter":  "Lesezeichen (*.html *.json *.csv *.adr *.plist *.url);;Alle Dateien (*)",
     "dlg_save_title":   "Speichern als",
     "dlg_save_default": "lesezeichen_{side}_{ts}.json",
-    "dlg_save_filter":  "JSON (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
+    "dlg_save_filter":  "JSON (*.json);;Firefox-Backup (*.json);;Chrome/Chromium-Lesezeichen (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
 
     "dlg_new_empty_title": "Neue leere Datei",
     "dlg_new_empty_text":  ("Die aktuelle Seite enthält Einträge. Wirklich leeren und "
@@ -74,6 +74,17 @@ LANG = {
 
     "dlg_save_empty_title": "Leer",
     "dlg_save_empty_text":  "Keine Einträge zum Speichern.",
+    "dlg_chromium_hint_title": "Hinweis zu Chrome, Brave & Co.",
+    "dlg_chromium_hint_text": (
+        "Die Datei wurde im Chromium-Format gespeichert.\n\n"
+        "Chrome, Brave, Edge und Vivaldi haben in der Oberfläche keine "
+        "«Wiederherstellen»-Funktion für JSON. Die Datei wirkt nur, wenn du sie "
+        "bei geschlossenem Browser an die Stelle der Datei «Bookmarks» im "
+        "Profilordner kopierst.\n\n"
+        "Sichere vorher die alte «Bookmarks»-Datei. Checksumme und GUIDs sind "
+        "nicht enthalten; Chromium berechnet sie beim Laden neu. Teste es "
+        "zuerst mit einem unwichtigen Profil."
+    ),
 
     "dlg_close_title":  "Vor dem Beenden speichern?",
     "dlg_close_text":   ("Die {side_label} Seite «{base}» wurde geändert.\n"
@@ -280,5 +291,19 @@ LANG = {
     "btn_from_browser_tip":   "Erkennt installierte Browser und lädt deren Lesezeichen auf die aktuelle Seite.",
     "btn_save_left_tip":      "Speichert die linke Seite als Lesezeichen-Datei (JSON, CSV, HTML, ADR, URL).",
     "btn_save_right_tip":     "Speichert die rechte Seite als Lesezeichen-Datei (JSON, CSV, HTML, ADR, URL).",
+    "btn_multiselect":        "☑  Mehrfachauswahl",
+    "btn_multiselect_tip":    "Touch-Modus: Antippen markiert oder entfernt die Markierung eines Eintrags, ohne Strg/Shift.",
+    "status_multiselect_on":  "Mehrfachauswahl ein: Einträge antippen, um sie zu markieren.",
+    "status_multiselect_off": "Mehrfachauswahl aus.",
+    "btn_selection":          "Auswahl ▾",
+    "btn_selection_tip":      "Alle markieren, Ordnerinhalt markieren, Auswahl aufheben, Markierte auf die andere Seite kopieren.",
+    "sel_all":                "Alle Lesezeichen markieren",
+    "sel_folder_content":     "Inhalt der markierten Ordner markieren",
+    "sel_none":               "Markierung aufheben",
+    "sel_copy_other":         "Markierte auf die andere Seite kopieren",
+    "status_sel_count":       "{n} Lesezeichen markiert.",
+    "status_sel_no_folder":   "Kein Ordner markiert.",
+    "status_sel_none_marked": "Nichts markiert.",
+    "status_sel_copied":      "{n} Einträge auf die andere Seite kopiert.",
     "btn_fullscreen_tip":     "Schaltet den Vollbildmodus um (blendet den Titel-Bereich aus).",
 }

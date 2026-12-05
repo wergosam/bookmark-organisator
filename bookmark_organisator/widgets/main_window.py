@@ -24,7 +24,7 @@ from ..i18n import load_language, AVAILABLE_LANGUAGES, DEFAULT_LANGUAGE
 from ..models import Bookmark, find_duplicates, merge_duplicates
 from ..browser import detect_browsers, load_browser_bookmarks
 from ..file_handler import (
-    load_bookmarks_from_file, save_bookmarks_to_file,
+    load_bookmarks_from_file, save_bookmarks_to_file, detect_file_source,
     save_session_to_file, load_session_from_file
 )
 from ..validator import BookmarkValidator
@@ -42,6 +42,8 @@ class BookmarkViewer(QMainWindow):
         self._edit_syncing = False
         self._cmp_dirty = {"left": False, "right": False}
         self._cmp_base_label = {"left": "", "right": ""}
+        self._multi_select = False   # Touch-Mehrfachauswahl
+        self._cmp_source = {"left": "", "right": ""}   # "firefox" | "chromium" | ""
         self._history = []
         self._hist_idx = -1
         self._restoring = False
@@ -475,7 +477,15 @@ class BookmarkViewer(QMainWindow):
         bot.addWidget(self._cmp_cnt_left)
         bot.addWidget(bot_btn(self._("btn_save_left"), self._("btn_save_left_tip"),
                               lambda: self._cmp_save("left")))
+        bot.addWidget(self._selection_button("left"))
         bot.addStretch()
+        self.btn_multi = QPushButton(self._("btn_multiselect"))
+        self.btn_multi.setCheckable(True)
+        self.btn_multi.setChecked(self._multi_select)
+        self.btn_multi.setFixedHeight(34)
+        self.btn_multi.setToolTip(self._("btn_multiselect_tip"))
+        self.btn_multi.toggled.connect(self._toggle_multiselect)
+        bot.addWidget(self.btn_multi)
         self.btn_fullscreen = QPushButton(self._("btn_fullscreen"))
         self.btn_fullscreen.setFixedHeight(34)
         self.btn_fullscreen.setToolTip(self._("btn_fullscreen_tip"))
@@ -485,6 +495,7 @@ class BookmarkViewer(QMainWindow):
         bot.addWidget(self._cmp_cnt_right)
         bot.addWidget(bot_btn(self._("btn_save_right"), self._("btn_save_right_tip"),
                               lambda: self._cmp_save("right")))
+        bot.addWidget(self._selection_button("right"))
         vl.addLayout(bot)
 
         self.root_layout.addWidget(w, stretch=1)
@@ -551,6 +562,7 @@ class BookmarkViewer(QMainWindow):
             QAbstractItemView.EditTrigger.SelectedClicked |
             QAbstractItemView.EditTrigger.EditKeyPressed)
         tree.itemChanged.connect(self._edit_item_changed)
+        tree.set_touch_multiselect(self._multi_select)
 
         tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree.customContextMenuRequested.connect(lambda pos: self._show_context_menu(side, pos))
@@ -1264,10 +1276,11 @@ class BookmarkViewer(QMainWindow):
         return True
 
     # ── Laden / Speichern ───────────────────────────────────────────────────
-    def _cmp_load_into(self, side, bookmarks, label):
+    def _cmp_load_into(self, side, bookmarks, label, source=""):
         tree, cnt, lbl, search = self._cmp_widgets(side)
         self._cmp_build_combined_tree(tree, bookmarks)
         self._cmp_base_label[side] = label
+        self._cmp_source[side] = source
         lbl.setText(label)
         cnt.setText(self._("entries", n=len(bookmarks)))
         search.clear()
@@ -1303,7 +1316,7 @@ class BookmarkViewer(QMainWindow):
                                  self._("dlg_error_load", err=e))
             return
         short = Path(path).name
-        self._cmp_load_into(side, bookmarks, short)
+        self._cmp_load_into(side, bookmarks, short, detect_file_source(Path(path)))
         self.statusBar().showMessage(
             self._("status_loaded", n=len(bookmarks), label=short), 4000)
 
@@ -1348,7 +1361,7 @@ class BookmarkViewer(QMainWindow):
             self.statusBar().showMessage(
                 self._("status_no_bookmarks", label=label), 4000)
             return
-        self._cmp_load_into(side, bookmarks, self._("browser_icon", label=label))
+        self._cmp_load_into(side, bookmarks, self._("browser_icon", label=label), kind)
         self.statusBar().showMessage(
             self._("status_loaded", n=len(bookmarks), label=label), 4000)
 
@@ -1535,16 +1548,28 @@ class BookmarkViewer(QMainWindow):
             return False
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         default_name = self._("dlg_save_default", side=side, ts=ts)
+        # Passenden Filter anhand der Herkunft der Daten vorauswählen
+        filters = self._("dlg_save_filter")
+        initial = filters.split(";;")[0]
+        hint = {"firefox": "Firefox", "chromium": "Chromium"}.get(
+            self._cmp_source.get(side, ""), "")
+        if hint:
+            for f in filters.split(";;"):
+                if hint.lower() in f.lower():
+                    initial = f
+                    break
         path, selected = QFileDialog.getSaveFileName(
             self, self._("dlg_save_title"),
             str(Path.home() / default_name),
-            self._("dlg_save_filter"))
+            filters, initial)
         if not path:
             return False
         p = Path(path)
 
         filter_ext = {
             "JSON (*.json)": ".json",
+            "Firefox-Backup (*.json)": ".json",
+            "Firefox Backup (*.json)": ".json",
             "CSV (*.csv)": ".csv",
             "HTML (*.html)": ".html",
             "Opera ADR (*.adr)": ".adr",
@@ -1555,10 +1580,119 @@ class BookmarkViewer(QMainWindow):
             p = p.with_suffix(filter_ext.get(selected, ".json"))
 
         save_bookmarks_to_file(bookmarks, p, selected)
+        if p.suffix.lower() == ".json":
+            if "firefox" in selected.lower():
+                self._cmp_source[side] = "firefox"
+            elif "chromium" in selected.lower():
+                self._cmp_source[side] = "chromium"
         self._cmp_base_label[side] = p.name
         self._cmp_set_dirty(side, False)
         self.statusBar().showMessage(self._("status_saved", path=p), 4000)
+        if p.suffix.lower() == ".json" and "chromium" in selected.lower():
+            QMessageBox.information(self,
+                                    self._("dlg_chromium_hint_title"),
+                                    self._("dlg_chromium_hint_text"))
         return True
+
+    # ── Auswahl-Hilfen (Touch) ──────────────────────────────────────────────
+    def _selection_button(self, side):
+        """Schaltfläche mit Menü: Alle markieren, Ordnerinhalt markieren, Auswahl aufheben,
+        Markierte auf die andere Seite kopieren."""
+        btn = QPushButton(self._("btn_selection"))
+        btn.setObjectName("btnHtml")
+        btn.setFixedHeight(34)
+        btn.setToolTip(self._("btn_selection_tip"))
+        menu = QMenu(btn)
+        menu.setStyleSheet(self._menu_style())
+        for key, slot in (
+            ("sel_all",            lambda: self._sel_all(side)),
+            ("sel_folder_content", lambda: self._sel_folder_content(side)),
+            ("sel_none",           lambda: self._sel_none(side)),
+            (None, None),
+            ("sel_copy_other",     lambda: self._sel_copy_other(side)),
+        ):
+            if key is None:
+                menu.addSeparator()
+                continue
+            act = QAction(self._(key), self)
+            act.triggered.connect(slot)
+            menu.addAction(act)
+        btn.setMenu(menu)
+        return btn
+
+    @staticmethod
+    def _walk_items(parent):
+        for i in range(parent.childCount()):
+            child = parent.child(i)
+            yield child
+            yield from BookmarkViewer._walk_items(child)
+
+    @staticmethod
+    def _item_visible(item):
+        """False, wenn der Eintrag oder einer seiner Ordner durch die Suche ausgeblendet ist."""
+        while item is not None:
+            if item.isHidden():
+                return False
+            item = item.parent()
+        return True
+
+    def _sel_all(self, side):
+        """Markiert alle sichtbaren Lesezeichen (bei aktiver Suche nur die Treffer)."""
+        tree, *_ = self._cmp_widgets(side)
+        tree.clearSelection()
+        n = 0
+        for it in self._walk_items(tree.invisibleRootItem()):
+            d = it.data(0, Qt.ItemDataRole.UserRole) or {}
+            if d.get("type") == "bookmark" and self._item_visible(it):
+                it.setSelected(True)
+                n += 1
+        self.statusBar().showMessage(self._("status_sel_count", n=n), 4000)
+
+    def _sel_folder_content(self, side):
+        """Markiert alle Lesezeichen in den markierten Ordnern (inkl. Unterordnern)."""
+        tree, *_ = self._cmp_widgets(side)
+        folders = [it for it in tree.selectedItems()
+                   if (it.data(0, Qt.ItemDataRole.UserRole) or {}).get("type") == "folder"]
+        if not folders:
+            self.statusBar().showMessage(self._("status_sel_no_folder"), 4000)
+            return
+        targets = []
+        for f in folders:
+            for it in self._walk_items(f):
+                d = it.data(0, Qt.ItemDataRole.UserRole) or {}
+                if d.get("type") == "bookmark" and self._item_visible(it):
+                    targets.append(it)
+        tree.clearSelection()
+        for it in targets:
+            it.setSelected(True)
+        self.statusBar().showMessage(self._("status_sel_count", n=len(targets)), 4000)
+
+    def _sel_none(self, side):
+        tree, *_ = self._cmp_widgets(side)
+        tree.clearSelection()
+        self.statusBar().showMessage(self._("status_sel_count", n=0), 3000)
+
+    def _sel_copy_other(self, side):
+        """Kopiert die Markierten auf die andere Seite (Ersatz für Ziehen mit dem Finger)."""
+        tree, *_ = self._cmp_widgets(side)
+        other_tree, *_ = self._cmp_widgets("right" if side == "left" else "left")
+        items = tree.selectedItems()
+        if not items:
+            self.statusBar().showMessage(self._("status_sel_none_marked"), 4000)
+            return
+        ok = self._cmp_handle_drop(tree, other_tree, items, None,
+                                   QAbstractItemView.DropIndicatorPosition.OnViewport)
+        if ok:
+            self.statusBar().showMessage(self._("status_sel_copied", n=len(items)), 4000)
+
+    def _toggle_multiselect(self, checked):
+        """Schaltet die Touch-Mehrfachauswahl für beide Seiten um."""
+        self._multi_select = bool(checked)
+        for side in ("left", "right"):
+            tree, *_ = self._cmp_widgets(side)
+            tree.set_touch_multiselect(self._multi_select)
+        self.statusBar().showMessage(
+            self._("status_multiselect_on" if checked else "status_multiselect_off"), 4000)
 
     def _toggle_fullscreen(self):
         if not self._fullscreen_mode:

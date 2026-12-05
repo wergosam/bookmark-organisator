@@ -1,7 +1,7 @@
 # bookmark_organisator/widgets/cmp_tree.py
 """CmpTree – Baum-Widget mit Drag & Drop."""
 
-from PyQt6.QtWidgets import QTreeWidget, QAbstractItemView
+from PyQt6.QtWidgets import QTreeWidget, QAbstractItemView, QScroller
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QDrag
 
@@ -23,6 +23,24 @@ class CmpTree(QTreeWidget):
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)
         self.setDragDropOverwriteMode(False)
+
+        # Touch: Wischen mit dem Finger scrollt die Liste (nur Touch-Ereignisse,
+        # die Maus bleibt unverändert). Pixelgenaues Scrollen macht das flüssig.
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        QScroller.grabGesture(self.viewport(), QScroller.ScrollerGestureType.TouchGesture)
+
+    def set_touch_multiselect(self, enabled: bool):
+        """Touch-Modus: Antippen schaltet ein Element um (markiert / nicht markiert),
+        ohne dass Strg oder Shift nötig sind. Aus = bisheriges Verhalten."""
+        SM = QAbstractItemView.SelectionMode
+        ET = QAbstractItemView.EditTrigger
+        self.setSelectionMode(SM.MultiSelection if enabled else SM.ExtendedSelection)
+        # Im Touch-Modus kein Umbenennen durch erneutes Antippen eines markierten Eintrags
+        triggers = ET.DoubleClicked | ET.EditKeyPressed
+        if not enabled:
+            triggers |= ET.SelectedClicked
+        self.setEditTriggers(triggers)
 
     def startDrag(self, supportedActions):
         indexes = self.selectedIndexes()

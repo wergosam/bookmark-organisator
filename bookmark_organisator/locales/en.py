@@ -64,7 +64,7 @@ LANG = {
     "dlg_open_filter":  "Bookmarks (*.html *.json *.csv *.adr *.plist *.url);;All files (*)",
     "dlg_save_title":   "Save as",
     "dlg_save_default": "bookmarks_{side}_{ts}.json",
-    "dlg_save_filter":  "JSON (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
+    "dlg_save_filter":  "JSON (*.json);;Firefox Backup (*.json);;Chrome/Chromium bookmarks (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
 
     "dlg_new_empty_title": "New empty list",
     "dlg_new_empty_text":  ("The current side contains entries. Really clear it and "
@@ -73,6 +73,16 @@ LANG = {
 
     "dlg_save_empty_title": "Empty",
     "dlg_save_empty_text":  "No entries to save.",
+    "dlg_chromium_hint_title": "Note about Chrome, Brave & co.",
+    "dlg_chromium_hint_text": (
+        "The file was saved in Chromium format.\n\n"
+        "Chrome, Brave, Edge and Vivaldi have no \"restore\" function for JSON "
+        "in their interface. The file only takes effect if you copy it over the "
+        "\"Bookmarks\" file in the profile folder while the browser is closed.\n\n"
+        "Back up the old \"Bookmarks\" file first. Checksum and GUIDs are not "
+        "included; Chromium recalculates them on load. Try it with an "
+        "unimportant profile first."
+    ),
 
     "dlg_close_title":  "Save before quitting?",
     "dlg_close_text":   ("The {side_label} side «{base}» has unsaved changes.\n"
@@ -279,5 +289,19 @@ LANG = {
     "btn_from_browser_tip":   "Detects installed browsers and loads their bookmarks to the current side.",
     "btn_save_left_tip":      "Saves the left side as a bookmark file (JSON, CSV, HTML, ADR, URL).",
     "btn_save_right_tip":     "Saves the right side as a bookmark file (JSON, CSV, HTML, ADR, URL).",
+    "btn_multiselect":        "☑  Multi-select",
+    "btn_multiselect_tip":    "Touch mode: tapping marks or unmarks an entry, no Ctrl/Shift needed.",
+    "status_multiselect_on":  "Multi-select on: tap entries to mark them.",
+    "status_multiselect_off": "Multi-select off.",
+    "btn_selection":          "Selection ▾",
+    "btn_selection_tip":      "Select all, select folder contents, clear selection, copy selected to the other side.",
+    "sel_all":                "Select all bookmarks",
+    "sel_folder_content":     "Select contents of selected folders",
+    "sel_none":               "Clear selection",
+    "sel_copy_other":         "Copy selected to the other side",
+    "status_sel_count":       "{n} bookmarks selected.",
+    "status_sel_no_folder":   "No folder selected.",
+    "status_sel_none_marked": "Nothing selected.",
+    "status_sel_copied":      "{n} entries copied to the other side.",
     "btn_fullscreen_tip":     "Toggles fullscreen mode (hides the title area).",
 }

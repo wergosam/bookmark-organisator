@@ -1,7 +1,7 @@
 # bookmark_organisator/constants.py
 """Farben, Styles und Versionsinformationen."""
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 
 # ── Claude-Helltheme Palette ──────────────────────────────────────────────────
 BG        = "#f7f4ef"
