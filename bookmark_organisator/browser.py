@@ -290,22 +290,22 @@ def load_firefox_bookmarks(places_path: Path) -> List[Bookmark]:
     result: List[Bookmark] = []
 
     def walk(parent_id: int, parts: List[str]) -> None:
+        # Links und Ordner in EINER Abfrage nach Position lesen, damit die
+        # gespeicherte Reihenfolge (gemischt) erhalten bleibt.
         cur.execute(
-            "SELECT b.title, p.url FROM moz_bookmarks b "
-            "JOIN moz_places p ON b.fk = p.id "
-            "WHERE b.type=1 AND b.parent=? AND p.url NOT LIKE 'place:%' "
-            "ORDER BY b.position", (parent_id,))
-        for title, url in cur.fetchall():
-            result.append(Bookmark(
-                title=title or url,
-                url=url,
-                path=" / ".join(p for p in parts if p),
-            ))
-        cur.execute(
-            "SELECT id, title FROM moz_bookmarks "
-            "WHERE type=2 AND parent=? ORDER BY position", (parent_id,))
-        for fid, ftitle in cur.fetchall():
-            walk(fid, parts + [ftitle or tr.get("ff_no_name", "(no name)")])
+            "SELECT b.id, b.type, b.title, p.url FROM moz_bookmarks b "
+            "LEFT JOIN moz_places p ON b.fk = p.id "
+            "WHERE b.type IN (1, 2) AND b.parent=? ORDER BY b.position",
+            (parent_id,))
+        for bid, btype, title, url in cur.fetchall():
+            if btype == 2:
+                walk(bid, parts + [title or tr.get("ff_no_name", "(no name)")])
+            elif url and not url.startswith("place:"):
+                result.append(Bookmark(
+                    title=title or url,
+                    url=url,
+                    path=" / ".join(p for p in parts if p),
+                ))
 
     try:
         for rid, rname in roots.items():
