@@ -19,8 +19,6 @@ LANG = {
     # Bottom bar
     "btn_save_left":    "💾  Save left",
     "btn_save_right":   "💾  Save right",
-    "btn_fullscreen":   "⛶  Fullscreen",
-    "btn_fullscreen_exit": "✕  Exit fullscreen",
     "entries":          "{n} entries",
 
     # Tree
@@ -34,6 +32,10 @@ LANG = {
     # Status bar
     "status_loaded":    "✓  {n} bookmarks loaded from «{label}»",
     "status_saved":     "✓  Saved: {path}",
+    "status_saved_fmt": "✓  Saved ({fmt}): {path}",
+    "fmt_firefox":      "Firefox format",
+    "fmt_chromium":     "Chromium format",
+    "fmt_json_plain":   "plain JSON, not for Firefox import",
     "status_empty_created": "✓  Empty list created – drag or copy bookmarks here",
     "status_undo":      "↶  Undone",
     "status_redo":      "↷  Redone",
@@ -64,7 +66,7 @@ LANG = {
     "dlg_open_filter":  "Bookmarks (*.html *.json *.csv *.adr *.plist *.url);;All files (*)",
     "dlg_save_title":   "Save as",
     "dlg_save_default": "bookmarks_{side}_{ts}.json",
-    "dlg_save_filter":  "JSON (*.json);;Firefox Backup (*.json);;Chrome/Chromium bookmarks (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
+    "dlg_save_filter":  "Firefox (*.json);;Chrome/Chromium (*.json);;JSON (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
 
     "dlg_new_empty_title": "New empty list",
     "dlg_new_empty_text":  ("The current side contains entries. Really clear it and "
@@ -145,7 +147,7 @@ LANG = {
     "err_format":       "Unsupported file format.",
 
     # Menus
-    "menu_language":    "Sprache / Language",
+    "menu_language":    "Language",
     "menu_view":        "View",
     "menu_save_geometry": "Save window size",
     "menu_reset_geometry": "Reset window size",
@@ -199,18 +201,24 @@ LANG = {
 
 <h3>💾  Saving & Exporting</h3>
 <ul>
-  <li>Below each side there is a <b>„Save“</b> button. You can export the current side as <b>JSON</b>, <b>CSV</b>, <b>HTML</b> (Netscape format), <b>Opera ADR</b> or <b>IE URL</b>.</li>
+  <li>Below each side there is a <b>„Save“</b> button. You can export the current side as <b>Firefox (JSON)</b>, <b>Chrome/Chromium (JSON)</b>, <b>plain JSON</b>, <b>CSV</b>, <b>HTML</b> (Netscape format), <b>Opera ADR</b> or <b>IE URL</b>.</li>
   <li>Modified sides are marked with a <b>●</b> before the file name.</li>
+</ul>
+
+<h3>☑  Multi-select and touch</h3>
+<ul>
+  <li>The <b>☑ Multi-select</b> switch (bottom centre) turns on touch mode: tapping marks or unmarks an entry, no Ctrl or Shift needed.</li>
+  <li>The <b>Selection ▾</b> menu of each side selects all bookmarks, selects the contents of the selected folders, clears the selection and copies the selected items to the other side.</li>
 </ul>
 
 <h3>⛶  Fullscreen</h3>
 <ul>
-  <li>The <b>⛶ Fullscreen</b> button at the bottom hides the header area and maximises the window – ideal for large lists. Use <b>F11</b> as shortcut.</li>
+  <li>Press <b>F11</b> to hide the header area and maximise the window – ideal for large lists. Press F11 again to restore the view.</li>
 </ul>
 
 <h3>🌐  Changing language</h3>
 <ul>
-  <li>Use the <b>Sprache / Language</b> menu to switch between German and English. The setting is saved.</li>
+  <li>Use the <b>Language</b> menu to change the language (German, English, French, Italian, Spanish, Brazilian Portuguese). The setting is saved.</li>
 </ul>
 
 <h3>🪟  Save window size</h3>
@@ -303,5 +311,4 @@ LANG = {
     "status_sel_no_folder":   "No folder selected.",
     "status_sel_none_marked": "Nothing selected.",
     "status_sel_copied":      "{n} entries copied to the other side.",
-    "btn_fullscreen_tip":     "Toggles fullscreen mode (hides the title area).",
 }

@@ -32,8 +32,19 @@ def main():
     # .desktop-Datei entsprechen (ohne ".desktop"-Endung).
     app.setDesktopFileName("bookmark-organisator")
 
-    icon_path = Path(__file__).parent / "bookmark_organisator" / "icons" / "bookmark-organisator.svg"
-    app_icon = QIcon(str(icon_path))
+    # Icon suchen: zuerst im Paketordner (icons/), dann im Projektverzeichnis
+    # (dort liegt die SVG-Datei), zuletzt im System-Icon-Theme (hicolor).
+    base = Path(__file__).parent
+    icon_candidates = [
+        base / "bookmark_organisator" / "icons" / "bookmark-organisator.svg",
+        base / "bookmark-organisator.svg",
+        base / "bookmark-organisator.png",
+    ]
+    icon_path = next((p for p in icon_candidates if p.is_file()), None)
+    if icon_path is not None:
+        app_icon = QIcon(str(icon_path))
+    else:
+        app_icon = QIcon.fromTheme("bookmark-organisator")
     app.setWindowIcon(app_icon)
 
     win = BookmarkViewer(lang_code=lang_code)

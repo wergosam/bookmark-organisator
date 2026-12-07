@@ -22,7 +22,7 @@ from .parsers import (
     parse_safari_plist,
     parse_ie_url
 )
-from .i18n import load_language
+from .i18n import load_language, AVAILABLE_LANGUAGES
 
 
 # ── Lesezeichen laden / speichern (bisher) ──────────────────────────────────
@@ -80,7 +80,7 @@ def _ff_root_lookup() -> Dict[str, int]:
     lookup: Dict[str, int] = {}
     for idx, (_g, raw, _r, keys, _i) in enumerate(_FF_ROOTS):
         lookup[raw] = idx
-        for code in ("de", "en"):
+        for code in AVAILABLE_LANGUAGES.values():
             lang = load_language(code)
             for key in keys:
                 name = lang.get(key)

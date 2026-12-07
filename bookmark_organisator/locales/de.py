@@ -19,8 +19,6 @@ LANG = {
     # Unterleiste
     "btn_save_left":    "💾  Links speichern",
     "btn_save_right":   "💾  Rechts speichern",
-    "btn_fullscreen":   "⛶  Vollbild",
-    "btn_fullscreen_exit": "✕  Vollbild beenden",
     "entries":          "{n} Einträge",
 
     # Baum
@@ -35,6 +33,10 @@ LANG = {
     # Statusleiste
     "status_loaded":    "✓  {n} Lesezeichen aus «{label}» geladen",
     "status_saved":     "✓  Gespeichert: {path}",
+    "status_saved_fmt": "✓  Gespeichert ({fmt}): {path}",
+    "fmt_firefox":      "Firefox-Format",
+    "fmt_chromium":     "Chromium-Format",
+    "fmt_json_plain":   "einfaches JSON, nicht für Firefox-Import",
     "status_empty_created": "✓  Leere Datei angelegt – Lesezeichen hierher ziehen oder kopieren",
     "status_undo":      "↶  Rückgängig",
     "status_redo":      "↷  Wiederhergestellt",
@@ -65,7 +67,7 @@ LANG = {
     "dlg_open_filter":  "Lesezeichen (*.html *.json *.csv *.adr *.plist *.url);;Alle Dateien (*)",
     "dlg_save_title":   "Speichern als",
     "dlg_save_default": "lesezeichen_{side}_{ts}.json",
-    "dlg_save_filter":  "JSON (*.json);;Firefox-Backup (*.json);;Chrome/Chromium-Lesezeichen (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
+    "dlg_save_filter":  "Firefox (*.json);;Chrome/Chromium (*.json);;JSON (*.json);;CSV (*.csv);;HTML (*.html);;Opera ADR (*.adr);;IE URL (*.url)",
 
     "dlg_new_empty_title": "Neue leere Datei",
     "dlg_new_empty_text":  ("Die aktuelle Seite enthält Einträge. Wirklich leeren und "
@@ -147,7 +149,7 @@ LANG = {
     "err_format":       "Nicht unterstütztes Format.",
 
     # Menüs
-    "menu_language":    "Sprache / Language",
+    "menu_language":    "Sprache",
     "menu_view":        "Ansicht",
     "menu_save_geometry": "Fenstergröße speichern",
     "menu_reset_geometry": "Fenstergröße zurücksetzen",
@@ -201,18 +203,24 @@ LANG = {
 
 <h3>💾  Speichern & Exportieren</h3>
 <ul>
-  <li>Unter jeder Seite befindet sich ein <b>„Speichern“</b>-Button. Sie können die aktuelle Seite als <b>JSON</b>, <b>CSV</b>, <b>HTML</b> (Netscape‑Format), <b>Opera ADR</b> oder <b>IE URL</b> exportieren.</li>
+  <li>Unter jeder Seite befindet sich ein <b>„Speichern“</b>-Button. Sie können die aktuelle Seite als <b>Firefox (JSON)</b>, <b>Chrome/Chromium (JSON)</b>, <b>einfaches JSON</b>, <b>CSV</b>, <b>HTML</b> (Netscape‑Format), <b>Opera ADR</b> oder <b>IE URL</b> exportieren.</li>
   <li>Geänderte Seiten werden durch einen <b>●</b> vor dem Dateinamen gekennzeichnet.</li>
+</ul>
+
+<h3>☑  Mehrfachauswahl und Touch</h3>
+<ul>
+  <li>Der Schalter <b>☑ Mehrfachauswahl</b> (unten in der Mitte) aktiviert den Touch-Modus: Antippen markiert oder demarkiert einen Eintrag, ohne Strg oder Umschalt.</li>
+  <li>Das Menü <b>Auswahl ▾</b> jeder Seite markiert alle Lesezeichen, markiert den Inhalt der markierten Ordner, hebt die Markierung auf und kopiert die Markierten auf die andere Seite.</li>
 </ul>
 
 <h3>⛶  Vollbild</h3>
 <ul>
-  <li>Der Button <b>⛶ Vollbild</b> unten blendet den Titel‑Bereich aus und maximiert das Fenster – ideal für große Listen. Drücken Sie <b>F11</b> als Tastenkürzel.</li>
+  <li>Mit <b>F11</b> blenden Sie den Titel‑Bereich aus und maximieren das Fenster – ideal für große Listen. Nochmals F11 stellt die Ansicht wieder her.</li>
 </ul>
 
 <h3>🌐  Sprache wechseln</h3>
 <ul>
-  <li>Über das Menü <b>Sprache / Language</b> können Sie zwischen Deutsch und Englisch umschalten. Die Einstellung wird gespeichert.</li>
+  <li>Über das Menü <b>Sprache</b> können Sie die Sprache wechseln (Deutsch, Englisch, Französisch, Italienisch, Spanisch, brasilianisches Portugiesisch). Die Einstellung wird gespeichert.</li>
 </ul>
 
 <h3>🪟  Fenstergröße speichern</h3>
@@ -305,5 +313,4 @@ LANG = {
     "status_sel_no_folder":   "Kein Ordner markiert.",
     "status_sel_none_marked": "Nichts markiert.",
     "status_sel_copied":      "{n} Einträge auf die andere Seite kopiert.",
-    "btn_fullscreen_tip":     "Schaltet den Vollbildmodus um (blendet den Titel-Bereich aus).",
 }

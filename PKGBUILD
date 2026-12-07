@@ -1,6 +1,6 @@
-# Maintainer: Jürg Rechsteiner <info@computer-experte.ch>
+# Maintainer: J. Rechsteiner <jrechsteiner@bluewin.ch>
 pkgname=bookmark-organisator
-pkgver=1.0.6
+pkgver=1.0.7
 pkgrel=1
 pkgdesc="Ein Tool zum Organisieren von Lesezeichen (Bookmarks)"
 arch=('any')

@@ -474,28 +474,38 @@ class BookmarkViewer(QMainWindow):
             b.clicked.connect(slot)
             return b
 
-        bot.addWidget(self._cmp_cnt_left)
-        bot.addWidget(bot_btn(self._("btn_save_left"), self._("btn_save_left_tip"),
-                              lambda: self._cmp_save("left")))
-        bot.addWidget(self._selection_button("left"))
-        bot.addStretch()
+        # Links und rechts je ein Container mit gleichem Stretch, dazwischen der
+        # Mehrfachauswahl-Schalter: so sitzt er exakt in der Mitte.
+        left_box = QWidget()
+        lh = QHBoxLayout(left_box)
+        lh.setContentsMargins(0, 0, 0, 0)
+        lh.setSpacing(8)
+        lh.addWidget(self._cmp_cnt_left)
+        lh.addWidget(bot_btn(self._("btn_save_left"), self._("btn_save_left_tip"),
+                             lambda: self._cmp_save("left")))
+        lh.addWidget(self._selection_button("left"))
+        lh.addStretch()
+
+        right_box = QWidget()
+        rh = QHBoxLayout(right_box)
+        rh.setContentsMargins(0, 0, 0, 0)
+        rh.setSpacing(8)
+        rh.addStretch()
+        rh.addWidget(self._cmp_cnt_right)
+        rh.addWidget(bot_btn(self._("btn_save_right"), self._("btn_save_right_tip"),
+                             lambda: self._cmp_save("right")))
+        rh.addWidget(self._selection_button("right"))
+
         self.btn_multi = QPushButton(self._("btn_multiselect"))
         self.btn_multi.setCheckable(True)
         self.btn_multi.setChecked(self._multi_select)
         self.btn_multi.setFixedHeight(34)
         self.btn_multi.setToolTip(self._("btn_multiselect_tip"))
         self.btn_multi.toggled.connect(self._toggle_multiselect)
-        bot.addWidget(self.btn_multi)
-        self.btn_fullscreen = QPushButton(self._("btn_fullscreen"))
-        self.btn_fullscreen.setFixedHeight(34)
-        self.btn_fullscreen.setToolTip(self._("btn_fullscreen_tip"))
-        self.btn_fullscreen.clicked.connect(self._toggle_fullscreen)
-        bot.addWidget(self.btn_fullscreen)
-        bot.addStretch()
-        bot.addWidget(self._cmp_cnt_right)
-        bot.addWidget(bot_btn(self._("btn_save_right"), self._("btn_save_right_tip"),
-                              lambda: self._cmp_save("right")))
-        bot.addWidget(self._selection_button("right"))
+
+        bot.addWidget(left_box, 1)
+        bot.addWidget(self.btn_multi, 0)
+        bot.addWidget(right_box, 1)
         vl.addLayout(bot)
 
         self.root_layout.addWidget(w, stretch=1)
@@ -1548,28 +1558,37 @@ class BookmarkViewer(QMainWindow):
             return False
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         default_name = self._("dlg_save_default", side=side, ts=ts)
-        # Passenden Filter anhand der Herkunft der Daten vorauswählen
+        # Firefox ist die Standardauswahl; stammen die Daten aus einem Chromium-Browser,
+        # wird stattdessen dessen Format vorgewählt.
         filters = self._("dlg_save_filter")
-        initial = filters.split(";;")[0]
-        hint = {"firefox": "Firefox", "chromium": "Chromium"}.get(
-            self._cmp_source.get(side, ""), "")
-        if hint:
-            for f in filters.split(";;"):
-                if hint.lower() in f.lower():
+        filter_list = filters.split(";;")
+        initial = filter_list[0]
+        if self._cmp_source.get(side, "") == "chromium":
+            for f in filter_list:
+                if "chromium" in f.lower():
                     initial = f
                     break
-        path, selected = QFileDialog.getSaveFileName(
-            self, self._("dlg_save_title"),
-            str(Path.home() / default_name),
-            filters, initial)
-        if not path:
+        # Der eigene Qt-Dialog (statt des KDE-/Portal-Dialogs) übernimmt die Vorauswahl
+        # zuverlässig und liefert den tatsächlich gewählten Filter korrekt zurück.
+        dlg = QFileDialog(self, self._("dlg_save_title"),
+                          str(Path.home() / default_name), filters)
+        dlg.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dlg.setFileMode(QFileDialog.FileMode.AnyFile)
+        dlg.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+        dlg.selectNameFilter(initial)
+        if not dlg.exec():
             return False
+        files = dlg.selectedFiles()
+        if not files:
+            return False
+        path = files[0]
+        selected = dlg.selectedNameFilter()
         p = Path(path)
 
         filter_ext = {
             "JSON (*.json)": ".json",
-            "Firefox-Backup (*.json)": ".json",
-            "Firefox Backup (*.json)": ".json",
+            "Firefox (*.json)": ".json",
+            "Chrome/Chromium (*.json)": ".json",
             "CSV (*.csv)": ".csv",
             "HTML (*.html)": ".html",
             "Opera ADR (*.adr)": ".adr",
@@ -1587,7 +1606,13 @@ class BookmarkViewer(QMainWindow):
                 self._cmp_source[side] = "chromium"
         self._cmp_base_label[side] = p.name
         self._cmp_set_dirty(side, False)
-        self.statusBar().showMessage(self._("status_saved", path=p), 4000)
+        fmt_key = {"firefox": "fmt_firefox", "chromium": "fmt_chromium"}.get(
+            detect_file_source(p), "fmt_json_plain") if p.suffix.lower() == ".json" else ""
+        if fmt_key:
+            self.statusBar().showMessage(
+                self._("status_saved_fmt", path=p, fmt=self._(fmt_key)), 6000)
+        else:
+            self.statusBar().showMessage(self._("status_saved", path=p), 4000)
         if p.suffix.lower() == ".json" and "chromium" in selected.lower():
             QMessageBox.information(self,
                                     self._("dlg_chromium_hint_title"),
@@ -1700,14 +1725,12 @@ class BookmarkViewer(QMainWindow):
             self._prev_pos = self.pos()
             self.header_widget.hide()
             self.showMaximized()
-            self.btn_fullscreen.setText(self._("btn_fullscreen_exit"))
             self._fullscreen_mode = True
         else:
             self.header_widget.show()
             self.showNormal()
             self.resize(self._prev_size)
             self.move(self._prev_pos)
-            self.btn_fullscreen.setText(self._("btn_fullscreen"))
             self._fullscreen_mode = False
 
     def _edit_item_changed(self, item, column):
